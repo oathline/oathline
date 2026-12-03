@@ -9,7 +9,7 @@
 
 **The problem.** In April 2026 a coding agent deleted a production database and its backups in 9 seconds, using a token it found, with no approval step ([Euronews, 28 April 2026](https://www.euronews.com/2026/04/28/an-ai-agent-deleted-a-companys-entire-database-in-9-seconds-then-wrote-an-apology); [Gigazine, 27 April 2026](https://www.gigazine.net/gsc_news/en/20260427-ai-coding-agent-deleted-database/), which reports the found token).
 Where an approval step exists, the Approve click proves nothing about what the person was shown: the record keeps the click, not the words, and the words on the card are often the agent's own.
-Oathline binds the yes to the exact action AND to the exact words the person was shown, renders those words itself, runs the action once, and writes every step to one hash-chained log.
+Oathline binds the yes to the exact action AND to the exact words the person was shown, refuses a showing that leaves out any item it was told must be shown, runs the action once, and writes every step to one hash-chained log.
 
 **Install:** `python -m pip install oathline` (standard library only, Python 3.10 or newer)
 
@@ -43,7 +43,7 @@ The longer version, `python examples/stop_the_delete.py`, adds the two cases tha
 |---|---|---|---|---|
 | The yes is bound to the exact arguments by a hash | up to the app | not its job | the two we checked bind it to the call id (1) | yes: the token's integrity hash |
 | The yes is bound to what the person was shown | no | no | not stated (1) | yes: `show`, `hear`; `confirm` refuses `unheard` and `stale_hearing` |
-| Who writes the words the person sees | the agent or the app | nobody; the call is policed, not shown | the application | Oathline renders them; a text supplied by the proposer is refused |
+| Who writes the words the person sees | the agent or the app | nobody; the call is policed, not shown | the application | the application, checked by Oathline: every item must be in the text; a text supplied by the proposer is refused |
 | Spoken approvals (a voice read-back) | not covered | not covered | not covered | yes: `channel="spoken"`, the words rendered for speech |
 | Runs exactly once | up to the app | up to the app | not guaranteed (1) | yes: one token, one run, `EXECUTING` written before the run |
 | Only a human can confirm | up to the app | not its job | up to the app | yes: a model actor can never confirm, under any name on the list |
@@ -131,7 +131,7 @@ The whole `oathline/` package is 2264 lines of Python in 7 files. Count them you
 python -c "import glob; print(sum(1 for f in glob.glob('oathline/*.py') for _ in open(f, encoding='utf-8')))"
 ```
 
-The repository has 398 tests. `python -m unittest discover -s tests` runs them and prints the count.
+The repository has 401 tests. `python -m unittest discover -s tests` runs them and prints the count.
 
 An earlier version of Oathline Core recorded 233 events in its hash-chained audit log during one internal job for our own company (30 Sep to 2 Oct 2026).
 The job's audit logs are private, so this can't be checked from this repository.
@@ -308,7 +308,7 @@ python -m unittest discover -s tests
 ```
 
 The example shows a read running, a write waiting for a human, and the audit log recording it (`verify()` checks the links).
-The 398 tests need no network.
+The 401 tests need no network.
 
 The same flow in your own code. This block runs as written; the stand-ins at the top
 (`user_text`, `model_output`, `send_email`, `show_to_a_human`) are where your app plugs in:
