@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+README only; the code is 0.3.0's. PyPI shows a project's README only from a release, so this carries the corrected README to it:
+Oathline does not render the words a person sees; your code does, and `show()` checks that what it renders holds every item
+(README lines 12 and 46), and the test count is 404.
+
 ## 0.3.0
 
 What the 0.2.0 adopters (a voice and card product's email and SMS proposals, the MCP guard, the adapters kit) had to build
